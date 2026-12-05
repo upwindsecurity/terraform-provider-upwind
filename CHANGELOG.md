@@ -7,7 +7,7 @@ appear under their own **Breaking** heading.
 
 ## [Unreleased]
 
-## [0.2.0-beta.1]
+## [0.2.0-beta.1] - 2026-12-05
 
 A pre-release. Terraform installs it only when the version is pinned exactly:
 `version = "0.2.0-beta.1"`.
