@@ -212,6 +212,9 @@ func (p *UpwindProvider) Resources(ctx context.Context) []func() resource.Resour
 		NewPolicyRuleResource,
 		NewRuleDefinitionResource,
 		NewMalwareIndicatorResource,
+		NewCodeIacRuleResource,
+		NewCodeIacManagedRuleResource,
+		NewCodeIacRuleCheckResource,
 	}
 }
 
@@ -225,5 +228,6 @@ func (p *UpwindProvider) DataSources(ctx context.Context) []func() datasource.Da
 		NewConfigurationFindingDataSource,
 		NewConfigurationFindingsDataSource,
 		NewConfigurationAssetExampleDataSource,
+		NewCodeIacRulesDataSource,
 	}
 }

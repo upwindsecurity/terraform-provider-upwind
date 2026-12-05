@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"testing"
 
 	fwdatasource "github.com/hashicorp/terraform-plugin-framework/datasource"
@@ -168,10 +169,10 @@ func TestProviderRegistersEverything(t *testing.T) {
 	ctx := context.Background()
 	p := New("test")()
 
-	if got, want := len(p.Resources(ctx)), 5; got != want {
+	if got, want := len(p.Resources(ctx)), 8; got != want {
 		t.Errorf("registered resources: got %d, want %d", got, want)
 	}
-	if got, want := len(p.DataSources(ctx)), 7; got != want {
+	if got, want := len(p.DataSources(ctx)), 8; got != want {
 		t.Errorf("registered data sources: got %d, want %d", got, want)
 	}
 }
@@ -241,5 +242,20 @@ func TestIsEnabledModifyPlanPredicates(t *testing.T) {
 				t.Errorf("isEnabledWasNeverAsserted: got %v, want %v", got, tc.wantNeverAsserted)
 			}
 		})
+	}
+}
+
+// Terraform validates every schema when it loads the provider (reserved names such as "provider", for one).
+func TestProviderSchemaLoads(t *testing.T) {
+	srv, err := testAccProtoV6ProviderFactories["upwind"]()
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := srv.GetProviderSchema(context.Background(), &tfprotov6.GetProviderSchemaRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range resp.Diagnostics {
+		t.Errorf("%s: %s", d.Summary, d.Detail)
 	}
 }

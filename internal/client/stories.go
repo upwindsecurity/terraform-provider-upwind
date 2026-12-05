@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"net/url"
-	"strconv"
 )
 
 const storiesPath = "/threats/stories"
@@ -76,62 +74,12 @@ func (c *Client) GetStory(ctx context.Context, id string) (*Story, error) {
 // Zero means unlimited for both. The second return value reports truncation:
 // a caller that counts results has no other way to tell.
 func (c *Client) ListStories(ctx context.Context, filters []StoryFilter, pageSize, maxResults int) ([]Story, bool, error) {
-	// Never ask for more than the cap; unset, it makes a small cap one round trip.
-	if maxResults > 0 && (pageSize == 0 || pageSize > maxResults) {
-		pageSize = maxResults
+	// The search endpoint rejects an empty conditions list with a 400, so unfiltered reads use the plain list.
+	if len(filters) == 0 {
+		return fetchPages[Story](ctx, c, http.MethodGet, storiesPath, nil, pageSize, maxResults)
 	}
-
-	var all []Story
-	cursor := ""
-
-	for {
-		q := url.Values{}
-		if pageSize > 0 {
-			q.Set("limit", strconv.Itoa(pageSize))
-		}
-		if cursor != "" {
-			q.Set("cursor", cursor)
-		}
-
-		// Endpoint choice is not cosmetic: the search endpoint rejects an empty
-		// conditions list with a 400 ("Field 'conditions': must not be empty"),
-		// even though the spec does not mark it required. So unfiltered reads must
-		// use the plain list endpoint, which is what it exists for. Both accept the
-		// same pagination query params.
-		method, path := http.MethodGet, storiesPath
-		var reqBody any
-		if len(filters) > 0 {
-			method, path = http.MethodPost, storiesPath+"/search"
-			reqBody = searchRequest{Conditions: toSearchConditions(filters)}
-		}
-		if len(q) > 0 {
-			path += "?" + q.Encode()
-		}
-
-		body, err := c.doRequest(ctx, method, path, reqBody)
-		if err != nil {
-			return nil, false, err
-		}
-
-		var env storyEnvelope
-		if err := json.Unmarshal(body, &env); err != nil {
-			return nil, false, fmt.Errorf("decoding story search response: %w", err)
-		}
-		all = append(all, env.Items...)
-
-		// Before the cursor, so the cap stops the paging rather than trimming what
-		// was already paid for. Exactly maxResults with no next page is complete.
-		if maxResults > 0 && len(all) >= maxResults {
-			return all[:maxResults], len(all) > maxResults || env.Metadata.NextCursor != "", nil
-		}
-
-		// An absent next_cursor means this was the last page. Guard against a
-		// server that echoes the same cursor back, which would loop forever.
-		if env.Metadata.NextCursor == "" || env.Metadata.NextCursor == cursor {
-			return all, false, nil
-		}
-		cursor = env.Metadata.NextCursor
-	}
+	return fetchPages[Story](ctx, c, http.MethodPost, storiesPath+"/search",
+		searchRequest{Conditions: toSearchConditions(filters)}, pageSize, maxResults)
 }
 
 // toSearchConditions converts story filters into the generic search condition

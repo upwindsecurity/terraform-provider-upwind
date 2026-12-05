@@ -1,0 +1,1 @@
+terraform import upwind_code_iac_managed_rule.imdsv1 AWS-0000

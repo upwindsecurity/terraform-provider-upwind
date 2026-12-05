@@ -8,6 +8,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-log/tflog"
@@ -17,7 +20,12 @@ import (
 // orgPath builds the full org-scoped URL, e.g.
 // https://api.upwind.io/v2/organizations/org_abc/access-management/scopes/scope_1
 func (c *Client) orgPath(path string) string {
-	return fmt.Sprintf("%s/v2/organizations/%s%s", c.baseURL, c.orgID, path)
+	version := "v2"
+	// The IaC rules API is in beta and served only under /beta; drop this once it moves to /v2.
+	if strings.HasPrefix(path, codeIacRulesPath) {
+		version = "beta"
+	}
+	return fmt.Sprintf("%s/%s/organizations/%s%s", c.baseURL, version, c.orgID, path)
 }
 
 // AuthError reports a failure to obtain an OAuth2 access token.
@@ -227,4 +235,55 @@ func (c *Client) doRequest(ctx context.Context, method, path string, reqBody any
 		return nil, &APIError{StatusCode: resp.StatusCode, Method: method, URL: url, Body: string(respBody)}
 	}
 	return respBody, nil
+}
+
+// pageEnvelope is the {items, metadata} body of every paginated v2 route.
+type pageEnvelope[T any] struct {
+	Items    []T                `json:"items"`
+	Metadata PaginationMetadata `json:"metadata"`
+}
+
+// fetchPages follows cursor pages until they run out or maxResults is reached; zero means unlimited for both
+// limits. The bool reports truncation, which a caller counting results cannot otherwise tell.
+func fetchPages[T any](ctx context.Context, c *Client, method, path string, reqBody any, pageSize, maxResults int) ([]T, bool, error) {
+	// Never ask for more than the cap; unset, it makes a small cap one round trip.
+	if maxResults > 0 && (pageSize == 0 || pageSize > maxResults) {
+		pageSize = maxResults
+	}
+
+	var all []T
+	cursor := ""
+	for {
+		q := url.Values{}
+		if pageSize > 0 {
+			q.Set("limit", strconv.Itoa(pageSize))
+		}
+		if cursor != "" {
+			q.Set("cursor", cursor)
+		}
+		p := path
+		if len(q) > 0 {
+			p += "?" + q.Encode()
+		}
+
+		body, err := c.doRequest(ctx, method, p, reqBody)
+		if err != nil {
+			return nil, false, err
+		}
+		var env pageEnvelope[T]
+		if err := json.Unmarshal(body, &env); err != nil {
+			return nil, false, fmt.Errorf("decoding %s response: %w", path, err)
+		}
+		all = append(all, env.Items...)
+
+		// Before the cursor, so the cap stops the paging rather than trimming what was already paid for.
+		if maxResults > 0 && len(all) >= maxResults {
+			return all[:maxResults], len(all) > maxResults || env.Metadata.NextCursor != "", nil
+		}
+		// A server that echoes the same cursor back would otherwise loop forever.
+		if env.Metadata.NextCursor == "" || env.Metadata.NextCursor == cursor {
+			return all, false, nil
+		}
+		cursor = env.Metadata.NextCursor
+	}
 }
