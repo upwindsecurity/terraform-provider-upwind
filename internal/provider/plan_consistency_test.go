@@ -29,6 +29,8 @@ func TestNoUnvettedComputedDefaults(t *testing.T) {
 	vetted := map[string]string{
 		"threat_policy.is_enabled": "policy-level flag with no parent to inherit from; " +
 			"matches the API's own default and a write round-trips unchanged",
+		"code_iac_rule.status": "a custom rule's own flag with no parent to inherit from; " +
+			"matches the API's own default (enabled) and is sent on every write",
 	}
 
 	ctx := context.Background()
@@ -38,6 +40,9 @@ func TestNoUnvettedComputedDefaults(t *testing.T) {
 		"threat_policy_rule":     NewPolicyRuleResource,
 		"threat_rule_definition": NewRuleDefinitionResource,
 		"malware_indicator":      NewMalwareIndicatorResource,
+		"code_iac_rule":          NewCodeIacRuleResource,
+		"code_iac_managed_rule":  NewCodeIacManagedRuleResource,
+		"code_iac_rule_check":    NewCodeIacRuleCheckResource,
 	} {
 		resp := &fwresource.SchemaResponse{}
 		factory().Schema(ctx, fwresource.SchemaRequest{}, resp)

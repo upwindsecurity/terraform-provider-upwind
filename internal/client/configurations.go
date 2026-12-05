@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"strconv"
 )
 
 const (
@@ -149,52 +148,8 @@ func (c *Client) SearchConfigurationFindings(ctx context.Context, filters []Conf
 		conditions = append(conditions, searchCondition(f))
 	}
 
-	// Never ask for more than the cap; unset, it makes a small cap one round trip.
-	if maxResults > 0 && (pageSize == 0 || pageSize > maxResults) {
-		pageSize = maxResults
-	}
-
-	var all []ConfigurationFinding
-	cursor := ""
-
-	for {
-		q := url.Values{}
-		if pageSize > 0 {
-			q.Set("limit", strconv.Itoa(pageSize))
-		}
-		if cursor != "" {
-			q.Set("cursor", cursor)
-		}
-
-		path := configurationFindingsPath + "/search"
-		if len(q) > 0 {
-			path += "?" + q.Encode()
-		}
-
-		body, err := c.doRequest(ctx, http.MethodPost, path, searchRequest{Conditions: conditions})
-		if err != nil {
-			return nil, false, err
-		}
-
-		var env configurationFindingEnvelope
-		if err := json.Unmarshal(body, &env); err != nil {
-			return nil, false, fmt.Errorf("decoding configuration finding search response: %w", err)
-		}
-		all = append(all, env.Items...)
-
-		// Before the cursor, so the cap stops the paging rather than trimming what
-		// was already paid for. Exactly maxResults with no next page is complete.
-		if maxResults > 0 && len(all) >= maxResults {
-			return all[:maxResults], len(all) > maxResults || env.Metadata.NextCursor != "", nil
-		}
-
-		// An absent next_cursor means this was the last page. Guard against a
-		// server that echoes the same cursor back, which would loop forever.
-		if env.Metadata.NextCursor == "" || env.Metadata.NextCursor == cursor {
-			return all, false, nil
-		}
-		cursor = env.Metadata.NextCursor
-	}
+	return fetchPages[ConfigurationFinding](ctx, c, http.MethodPost, configurationFindingsPath+"/search",
+		searchRequest{Conditions: conditions}, pageSize, maxResults)
 }
 
 // GetAssetExample returns example assets of the given kind as raw JSON.

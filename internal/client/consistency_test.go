@@ -33,7 +33,8 @@ func notFoundThenOK(n int32, body any, calls *int32) http.HandlerFunc {
 	}
 }
 
-func TestCreatePolicyRuleRetriesOn404(t *testing.T) {
+func TestCreatePolicyRuleRetriesWhileTheParentIsNotVisible(t *testing.T) {
+	// The policy exists but the rules endpoint cannot resolve it yet.
 	shortConsistencyBudget(t)
 	var calls int32
 	srv := httptest.NewServer(notFoundThenOK(2,

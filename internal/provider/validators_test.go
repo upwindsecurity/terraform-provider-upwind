@@ -61,7 +61,7 @@ func TestProviderSchema_RegionValidator(t *testing.T) {
 		t.Fatal("region has no validators")
 	}
 	for value, wantErr := range map[string]bool{
-		"us": false, "eu": false, "me": false,
+		"us": false, "eu": false, "me": false, "ap": false, "au": false,
 		"moon": true, "US": true, "": true,
 	} {
 		if got := runStringValidators(t, "region", attr.Validators, value); got != wantErr {

@@ -82,8 +82,9 @@ func (c *Client) GetPolicyRule(ctx context.Context, policyID, ruleID string) (*P
 
 // CreatePolicyRule attaches one rule definition to a policy via the bulk endpoint.
 //
-// Retried briefly on 404 after a write, so a policy and its rules can be created in
-// the same apply.
+// Retried on 404: the endpoint resolves the parent, and a policy created in the same
+// apply is not always visible to it yet. Terraform's ordering guarantees the policy's
+// Create RETURNED, not that it is READABLE.
 func (c *Client) CreatePolicyRule(ctx context.Context, policyID string, req CreatePolicyRuleRequest) (*PolicyRule, error) {
 	return retryWhileNotFound(ctx, "create policy rule", func(ctx context.Context) (*PolicyRule, error) {
 		body, err := c.doRequest(ctx, http.MethodPost, policyRulesPath(policyID)+"/bulk",
@@ -95,8 +96,8 @@ func (c *Client) CreatePolicyRule(ctx context.Context, policyID string, req Crea
 	})
 }
 
-// GetPolicyRuleAfterWrite reads a rule just written, retried briefly on 404 like the
-// attach above. Unguarded, a 404 here makes Create error without setting state,
+// GetPolicyRuleAfterWrite reads a rule just written, tolerating the same window as
+// the attach above. Unguarded, a 404 here makes Create error without setting state,
 // leaving a rule the next apply duplicates.
 //
 // Keep separate from GetPolicyRule, which Read calls: its 404 drops a deleted rule

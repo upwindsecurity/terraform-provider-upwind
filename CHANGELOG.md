@@ -5,6 +5,29 @@ format. The provider follows [Semantic Versioning](https://semver.org/spec/v2.0.
 Before 1.0, a minor version may carry a breaking change; breaking changes always
 appear under their own **Breaking** heading.
 
+## [Unreleased]
+
+## [0.2.0-beta.1]
+
+A pre-release. Terraform installs it only when the version is pinned exactly:
+`version = "0.2.0-beta.1"`.
+
+### Added
+
+- Custom IaC rules, in **beta**: the API behind them is in beta and may change
+  before general availability.
+  - `upwind_code_iac_rule` - custom IaC rules: name, severity, status and file or
+    resource exclusions.
+  - `upwind_code_iac_rule_check` - the Rego checks of a custom IaC rule, one
+    platform each.
+  - `upwind_code_iac_managed_rule` - the organization's settings on an
+    Upwind-managed IaC rule. Only the attributes set in configuration are managed.
+    Destroy removes it from state without resetting the rule, because the API has
+    no reset operation.
+  - `upwind_code_iac_rules` data source - built-in and custom IaC rules, filtered.
+- The `au` region (`api.au.upwind.io`). Australian organizations could not use the
+  provider: `ap` is a different region.
+
 ## [0.1.2] - 2026-11-05
 
 ### Fixed
@@ -18,6 +41,10 @@ appear under their own **Breaking** heading.
 - `upwind_threat_policy` no longer risks failing an apply with "inconsistent result
   after apply" on update. Only the server-populated audit fields are taken from the
   post-write read.
+
+- Creating a `upwind_threat_policy` and a `upwind_threat_policy_rule` in the same
+  apply could fail with `404 Policy not found`. A new policy is now read back before
+  anything depends on it, and that one not-found is retried while attaching a rule.
 
 ## [0.1.1] - 2026-09-08
 

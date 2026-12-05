@@ -345,7 +345,8 @@ func (r *ThreatPolicyResource) Update(ctx context.Context, req resource.UpdateRe
 	//
 	// Only the audit fields are taken. Unlike Create, every configured attribute is
 	// KNOWN in an update plan, so adopting the whole read-back would fail the apply
-	// with "inconsistent result" if any of it differed from the plan.
+	// with "inconsistent result" if it came back stale - retryWhileNotFound retries a
+	// 404, it cannot detect a 200 holding the pre-update values.
 	if readBack, err := r.client.GetThreatPolicyAfterWrite(ctx, policy.PolicyID); err != nil {
 		resp.Diagnostics.AddWarning(
 			"Updated the threat policy but could not read it back",
