@@ -40,6 +40,17 @@ A pre-release. Terraform installs it only when the version is pinned exactly:
 - The `au` region (`api.au.upwind.io`). Australian organizations could not use the
   provider: `ap` is a different region.
 
+## [0.1.3] - 2026-12-08
+
+### Added
+
+- `namespace_rule` as a `scope.condition.type` on `upwind_threat_policy_rule`, to
+  include or exclude Kubernetes namespaces from a single rule. Set `field` to
+  `namespace`.
+- The `au` region (`api.au.upwind.io`). Australian organizations could not use the
+  provider: `ap` is a different region.
+- The `ca` region (`api.ca.upwind.io`), for organizations hosted in Canada.
+
 ## [0.1.2] - 2026-11-05
 
 ### Fixed
