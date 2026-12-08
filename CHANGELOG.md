@@ -7,6 +7,17 @@ appear under their own **Breaking** heading.
 
 ## [Unreleased]
 
+## [0.2.0-beta.2] - 2026-12-08
+
+A pre-release. Terraform installs it only when the version is pinned exactly:
+`version = "0.2.0-beta.2"`.
+
+### Added
+
+- `namespace_rule` as a `scope.condition.type` on `upwind_threat_policy_rule`, to
+  include or exclude Kubernetes namespaces from a single rule. Set `field` to
+  `namespace`.
+
 ## [0.2.0-beta.1] - 2026-12-05
 
 A pre-release. Terraform installs it only when the version is pinned exactly:
