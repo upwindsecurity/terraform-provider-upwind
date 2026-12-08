@@ -48,11 +48,11 @@ type ResourceScope struct {
 }
 
 // ScopeCondition is one scope-matching rule. The API discriminates on `type`, but
-// all five leaf condition types share this exact shape, so one struct covers them:
+// all six leaf condition types share this exact shape, so one struct covers them:
 // cloud_account_rule, cloud_account_ou_rule, cloud_account_organization_rule,
-// cloud_provider_rule, cluster_id_rule.
+// cloud_provider_rule, cluster_id_rule, namespace_rule.
 //
-// The sixth type, `filter`, is a recursive composite ({match, conditions[]})
+// The seventh type, `filter`, is a recursive composite ({match, conditions[]})
 // and is not supported. Terraform's schema model has no clean recursion, and a
 // single leaf condition covers ordinary scoping. If nested boolean scopes are ever
 // needed, model `filter` as a separate one-level-deep attribute rather than trying

@@ -147,14 +147,14 @@ func (r *PolicyRuleResource) Schema(ctx context.Context, req resource.SchemaRequ
 						Attributes: map[string]schema.Attribute{
 							"type": schema.StringAttribute{
 								Required:            true,
-								MarkdownDescription: "Condition type. One of `cloud_account_rule`, `cloud_account_ou_rule`, `cloud_account_organization_rule`, `cloud_provider_rule`, `cluster_id_rule`. The composite `filter` type is not supported.",
+								MarkdownDescription: "Condition type. One of `cloud_account_rule`, `cloud_account_ou_rule`, `cloud_account_organization_rule`, `cloud_provider_rule`, `cluster_id_rule`, `namespace_rule`. The composite `filter` type is not supported.",
 								Validators: []validator.String{
-									stringvalidator.OneOf("cloud_account_rule", "cloud_account_ou_rule", "cloud_account_organization_rule", "cloud_provider_rule", "cluster_id_rule"),
+									stringvalidator.OneOf("cloud_account_rule", "cloud_account_ou_rule", "cloud_account_organization_rule", "cloud_provider_rule", "cluster_id_rule", "namespace_rule"),
 								},
 							},
 							"field": schema.StringAttribute{
 								Required:            true,
-								MarkdownDescription: "Field to match against.",
+								MarkdownDescription: "Field to match against, such as `cloud_account_id`. For `namespace_rule`, use `namespace`.",
 							},
 							"operator": schema.StringAttribute{
 								Required:            true,

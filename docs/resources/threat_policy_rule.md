@@ -78,9 +78,9 @@ Optional:
 
 Required:
 
-- `field` (String) Field to match against.
+- `field` (String) Field to match against, such as `cloud_account_id`. For `namespace_rule`, use `namespace`.
 - `operator` (String) Match operator. One of `equals`, `not_equals`, `in`, `not_in`.
-- `type` (String) Condition type. One of `cloud_account_rule`, `cloud_account_ou_rule`, `cloud_account_organization_rule`, `cloud_provider_rule`, `cluster_id_rule`. The composite `filter` type is not supported.
+- `type` (String) Condition type. One of `cloud_account_rule`, `cloud_account_ou_rule`, `cloud_account_organization_rule`, `cloud_provider_rule`, `cluster_id_rule`, `namespace_rule`. The composite `filter` type is not supported.
 - `value` (Set of String) Values to match against. Unordered (a set).
 
 ## Import

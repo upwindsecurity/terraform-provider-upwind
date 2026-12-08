@@ -19,6 +19,8 @@ func TestNew_RegionToBaseURL(t *testing.T) {
 		"us": "https://api.upwind.io",
 		"eu": "https://api.eu.upwind.io",
 		"me": "https://api.me.upwind.io",
+		"ap": "https://api.ap.upwind.io",
+		"au": "https://api.au.upwind.io",
 	}
 	for region, wantURL := range cases {
 		t.Run(region, func(t *testing.T) {
