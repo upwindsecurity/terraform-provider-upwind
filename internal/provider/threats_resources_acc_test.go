@@ -141,6 +141,29 @@ func TestAccPolicyRuleResource(t *testing.T) {
 					},
 				),
 			},
+			// Step 3b: switch the override to namespace_rule - the type added after
+			// launch. The spec marks `field` deprecated and ignored, and Create and
+			// Update store what a GET returns, so if the API dropped or rewrote it
+			// this step fails with "inconsistent result after apply". The framework's
+			// post-apply plan also proves the read is stable.
+			{
+				Config: testAccPolicyRuleConfig("low", testAccPolicyRuleNamespaceScope),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("upwind_threat_policy_rule.test", "scope.condition.type", "namespace_rule"),
+					resource.TestCheckResourceAttr("upwind_threat_policy_rule.test", "scope.condition.field", "namespace"),
+					resource.TestCheckResourceAttr("upwind_threat_policy_rule.test", "scope.condition.operator", "not_in"),
+					resource.TestCheckTypeSetElemAttr("upwind_threat_policy_rule.test", "scope.condition.value.*", "tf-acc-excluded"),
+				),
+			},
+			// Step 3c: import the namespace-scoped rule, so a GET-derived state is
+			// compared against it while the rule still owns the scope.
+			{
+				ResourceName:            "upwind_threat_policy_rule.test",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateIdFunc:       testAccPolicyRuleImportID("upwind_threat_policy_rule.test"),
+				ImportStateVerifyIgnore: []string{"creator_id", "last_modifier_id", "create_time", "update_time"},
+			},
 			// Step 4: remove both overrides. This is the direction drift actually
 			// shows up: the API keeps returning EFFECTIVE values inherited from the
 			// policy, and a provider that recorded them would report a permanent
@@ -566,6 +589,18 @@ const testAccPolicyRuleScopeOverride = `
       field    = "cloud_account_id"
       operator = "in"
       value    = ["111111111111"]
+    }
+  }`
+
+// testAccPolicyRuleNamespaceScope excludes one Kubernetes namespace from the rule.
+const testAccPolicyRuleNamespaceScope = `
+
+  scope = {
+    condition = {
+      type     = "namespace_rule"
+      field    = "namespace"
+      operator = "not_in"
+      value    = ["tf-acc-excluded"]
     }
   }`
 
