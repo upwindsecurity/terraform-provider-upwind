@@ -77,9 +77,11 @@ signs:
       - '${artifact}'
 
 release:
-  # A tag with a pre-release suffix (v0.2.0-beta.1) is marked as a pre-release on
-  # GitHub instead of becoming the latest release.
-  prerelease: auto
+  # Never flag a GitHub release as a pre-release: the Terraform Registry did not
+  # work with that flag on an earlier beta. A suffixed version (0.2.0-beta.2) is
+  # still a pre-release to Terraform by its version string, installed only when
+  # pinned exactly.
+  prerelease: false
   extra_files:
     - glob: 'terraform-registry-manifest.json'
       name_template: '{{ .ProjectName }}_{{ .Version }}_manifest.json'
