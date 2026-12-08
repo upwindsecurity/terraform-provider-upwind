@@ -12,6 +12,8 @@ appear under their own **Breaking** heading.
 - `namespace_rule` as a `scope.condition.type` on `upwind_threat_policy_rule`, to
   include or exclude Kubernetes namespaces from a single rule. Set `field` to
   `namespace`.
+- The `au` region (`api.au.upwind.io`). Australian organizations could not use the
+  provider: `ap` is a different region.
 
 ## [0.1.2] - 2026-11-05
 
