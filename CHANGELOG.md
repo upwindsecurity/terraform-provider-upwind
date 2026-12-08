@@ -5,6 +5,14 @@ format. The provider follows [Semantic Versioning](https://semver.org/spec/v2.0.
 Before 1.0, a minor version may carry a breaking change; breaking changes always
 appear under their own **Breaking** heading.
 
+## [0.1.3] - 2026-12-08
+
+### Added
+
+- `namespace_rule` as a `scope.condition.type` on `upwind_threat_policy_rule`, to
+  include or exclude Kubernetes namespaces from a single rule. Set `field` to
+  `namespace`.
+
 ## [0.1.2] - 2026-11-05
 
 ### Fixed
