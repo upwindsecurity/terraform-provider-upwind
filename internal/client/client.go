@@ -31,6 +31,7 @@ var regionHosts = map[string]string{
 	"me": "api.me.upwind.io",
 	"ap": "api.ap.upwind.io",
 	"au": "api.au.upwind.io",
+	"ca": "api.ca.upwind.io",
 }
 
 // Regions returns the supported region codes, sorted. The provider's validator,

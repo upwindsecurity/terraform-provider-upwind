@@ -14,6 +14,7 @@ appear under their own **Breaking** heading.
   `namespace`.
 - The `au` region (`api.au.upwind.io`). Australian organizations could not use the
   provider: `ap` is a different region.
+- The `ca` region (`api.ca.upwind.io`), for organizations hosted in Canada.
 
 ## [0.1.2] - 2026-11-05
 
