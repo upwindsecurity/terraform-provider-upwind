@@ -22,12 +22,12 @@ Every setting can be supplied either in the `provider` block or via an
 environment variable. **A value set in HCL takes precedence over the environment
 variable.**
 
-| Setting         | HCL attribute   | Environment variable   | Notes                                |
-| --------------- | --------------- | ---------------------- | ------------------------------------ |
-| Region          | `region`        | `UPWIND_REGION`        | One of `us`, `eu`, `me`, `ap`, `au`. |
-| Organization ID | `org_id`        | `UPWIND_ORG_ID`        | e.g. `org_...`.                      |
-| OAuth client ID | `client_id`     | `UPWIND_CLIENT_ID`     | Client-credentials grant.            |
-| OAuth secret    | `client_secret` | `UPWIND_CLIENT_SECRET` | Sensitive - prefer the env variable. |
+| Setting         | HCL attribute   | Environment variable   | Notes                                      |
+| --------------- | --------------- | ---------------------- | ------------------------------------------ |
+| Region          | `region`        | `UPWIND_REGION`        | One of `us`, `eu`, `me`, `ap`, `au`, `ca`. |
+| Organization ID | `org_id`        | `UPWIND_ORG_ID`        | e.g. `org_...`.                            |
+| OAuth client ID | `client_id`     | `UPWIND_CLIENT_ID`     | Client-credentials grant.                  |
+| OAuth secret    | `client_secret` | `UPWIND_CLIENT_SECRET` | Sensitive - prefer the env variable.       |
 
 The recommended pattern keeps the secret out of your configuration files and out
 of your shell history (note the leading space, which most shells exclude from
@@ -121,4 +121,4 @@ the `upwind_request_id` from the log line if one is present.
 - `client_id` (String) OAuth2 client ID for the client-credentials grant. May also be set via `UPWIND_CLIENT_ID`.
 - `client_secret` (String, Sensitive) OAuth2 client secret. May also be set via `UPWIND_CLIENT_SECRET`.
 - `org_id` (String) Upwind organization ID (e.g. `org_...`). May also be set via `UPWIND_ORG_ID`.
-- `region` (String) Upwind region: `ap`, `au`, `eu`, `me`, `us`. Selects the API endpoint and OAuth audience. May also be set via the `UPWIND_REGION` environment variable.
+- `region` (String) Upwind region: `ap`, `au`, `ca`, `eu`, `me`, `us`. Selects the API endpoint and OAuth audience. May also be set via the `UPWIND_REGION` environment variable.
