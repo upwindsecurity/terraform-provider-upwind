@@ -17,6 +17,7 @@ A pre-release. Terraform installs it only when the version is pinned exactly:
 - `namespace_rule` as a `scope.condition.type` on `upwind_threat_policy_rule`, to
   include or exclude Kubernetes namespaces from a single rule. Set `field` to
   `namespace`.
+- The `ca` region (`api.ca.upwind.io`), for organizations hosted in Canada.
 
 ## [0.2.0-beta.1] - 2026-12-05
 
